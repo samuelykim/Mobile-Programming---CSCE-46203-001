@@ -62,7 +62,7 @@ fun DegreePathScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "8-Semester Degree Path Outline",
+                    text = "${degreePlan?.semesters?.size ?: 0}-Semester Degree Path Outline",
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.secondary,
                     fontWeight = FontWeight.SemiBold
@@ -94,7 +94,7 @@ fun DegreePathScreen(
             }
         }
 
-        // Display 8 Semesters
+        // Display generated semesters
         degreePlan?.semesters?.forEach { semester ->
             SemesterCard(semester = semester)
         }

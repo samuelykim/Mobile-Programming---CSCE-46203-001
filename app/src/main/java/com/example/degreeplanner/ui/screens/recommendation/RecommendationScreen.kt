@@ -125,7 +125,7 @@ fun RecommendationScreen(
                 AnimatedVisibility(visible = isExplanationExpanded) {
                     Text(
                         text = degreePlan?.recommendationExplanation
-                            ?: "Customized 8-semester schedule created based on your questionnaire responses.",
+                            ?: "Customized degree schedule created based on your questionnaire responses.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Justify,
@@ -179,7 +179,7 @@ fun RecommendationScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "8 Semesters (4 Years)",
+                        text = "${degreePlan?.semesters?.size ?: 0} Semesters",
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }

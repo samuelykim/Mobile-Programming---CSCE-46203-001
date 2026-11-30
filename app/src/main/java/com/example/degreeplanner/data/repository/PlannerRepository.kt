@@ -314,7 +314,7 @@ class PlannerRepository(private val context: Context) {
             "Semester 8 (Senior Spring)"
         )
 
-        val semesters = (1..8).map { semNum ->
+        val originalSemesters = (1..8).map { semNum ->
             val semCourses = mutableListOf<SemesterCourseItem>()
 
             templateData.placements.filter { it.semesterNumber == semNum }.forEach { placement ->
@@ -361,6 +361,47 @@ class PlannerRepository(private val context: Context) {
             )
         }
 
+        // Repack template requirements according to the selected credit limit.
+        val targetCredits = preferences.targetCreditHoursPerSemester.coerceAtLeast(1)
+        val semesters = mutableListOf<SemesterPlan>()
+        val completedIds = mutableSetOf<String>()
+        val currentCourses = mutableListOf<SemesterCourseItem>()
+        var currentCredits = 0
+
+        fun finishSemester() {
+            if (currentCourses.isEmpty()) return
+            val number = semesters.size + 1
+            semesters.add(
+                SemesterPlan(
+                    semesterNumber = number,
+                    semesterName = semesterNames.getOrElse(number - 1) {
+                        "Semester $number"
+                    },
+                    courses = currentCourses.toList(),
+                    totalCreditHours = currentCredits
+                )
+            )
+            completedIds.addAll(currentCourses.filterNot { it.isElective }.map { it.courseId })
+            currentCourses.clear()
+            currentCredits = 0
+        }
+
+        for (item in originalSemesters.flatMap { it.courses }) {
+            val prerequisites = if (item.isElective) emptyList()
+            else coursesMap[item.courseId]?.prerequisiteCourseIds.orEmpty()
+            val sameSemesterPrerequisite = prerequisites.any { id ->
+                id !in completedIds && currentCourses.any { !it.isElective && it.courseId == id }
+            }
+            if (currentCourses.isNotEmpty() &&
+                (currentCredits + item.creditHours > targetCredits || sameSemesterPrerequisite)
+            ) {
+                finishSemester()
+            }
+            currentCourses.add(item)
+            currentCredits += item.creditHours
+        }
+        finishSemester()
+
         val explanation = buildExplanation(preferences, templateData.degreeName, templateData.totalCreditHours)
 
         return FullDegreePlan(
@@ -390,7 +431,7 @@ class PlannerRepository(private val context: Context) {
         }
 
         return "We recommend the $degreeName program ($totalCredits total credit hours) $uarkText. " +
-                "This eight-semester schedule integrates $interestsText with your preferred ${preferences.workloadPreference.label.lowercase()} " +
-                "(${preferences.targetCreditHoursPerSemester} target credit hours/semester) to ensure balanced workload distribution and timely prerequisite completion."
+                "This customized schedule uses your preferred ${preferences.workloadPreference.label.lowercase()} " +
+                "(${preferences.targetCreditHoursPerSemester} target credit hours/semester) as a credit limit. Your interest profile reflects $interestsText. Elective choices, prerequisites and course availability require verification."
     }
 }

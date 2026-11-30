@@ -12,5 +12,5 @@ data class StudentPreferences(
 enum class WorkloadPreference(val label: String, val description: String, val defaultHours: Int) {
     LIGHT("Light Workload", "12 – 13 credit hours / semester", 12),
     BALANCED("Balanced Workload", "14 – 16 credit hours / semester", 15),
-    HEAVY("Heavy Workload", "17 – 18 credit hours / semester", 17)
+    HEAVY("Heavy Workload", "17 – 18 credit hours / semester", 18)
 }
